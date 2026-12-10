@@ -1,0 +1,14 @@
+{
+    "version":  "2.3.0",
+    "title":  "Network IP to Port Tracer v2.3.0",
+    "tag":  "v2.3.0",
+    "windowsSigning":  "unsigned",
+    "releaseUrl":  "https://github.com/LazyAutomatar/Network-IP-to-Port-Tracer/releases/tag/v2.3.0",
+    "downloadUrl":  "https://github.com/LazyAutomatar/Network-IP-to-Port-Tracer/releases/download/v2.3.0/Network_Port_Tracer_Setup_v2.3.0.exe",
+    "assetName":  "Network_Port_Tracer_Setup_v2.3.0.exe",
+    "sha256":  "56506b96ecf43c8ccf19a2816ea5c78395c3596c6e025a75a21e7ab5e8429462",
+    "sizeBytes":  44637351,
+    "fileSizeBytes":  44637351,
+    "publishedAt":  "2026-12-10T19:03:39.1225353Z",
+    "releaseNotes":  "### Added\n- **Cross-Platform Halvonia Interface (Avalonia UI 11 + FluentAvalonia)**:\n  - Migrated desktop experience to native cross-platform Avalonia UI 11 supporting Windows, macOS, and Linux from one unified interface.\n  - Added custom extend-client-area titlebar with platform-safe window control clearances, live trace activity progress bar, UI scale zoom controls (`- | % | +` and `Ctrl +/-/0`), developer badge, and theme pill toggle.\n  - Added automatic DPI scaling adaptation (`125%`, `150%`, `175%`+) and responsive compact navigation mode for smaller laptop viewports.\n  - Synchronized 3-way theme switching across System Default, Dark Mode, and Light Mode between the titlebar toggle and Settings screen.\n- **Background Auto-Updater \u0026 Embedded Changelog**:\n  - Added non-intrusive startup update detection with a titlebar `Update v...` pill linking to inline release-note preview, download progress bar, and verified installer launch.\n  - Hardened release verification enforcing HTTPS, official GitHub origin locks (`LazyAutomatar/Network-IP-to-Port-Tracer`), mandatory SHA-256 verification, atomic `.part` staging, and executable header validation.\n  - Added About \u0026 System screen featuring runtime details, log directory launcher, expandable changelog history, and Buy Me a Coffee attribution.\n- **Hardened Switch Traversal, Dialects \u0026 Security**:\n  - Added keyboard-interactive SSH authentication alongside password authentication and stateful Telnet IAC protocol decoding for legacy devices.\n  - Added switch OS family recognition (`IOS`/`IOS-XE`, `NX-OS`, `Cisco Small Business / CBS`, `Arista EOS`, `Aruba`) with dialect-specific CLI paging disable commands (`terminal datadump` on Small Business switches, `terminal length 0` on IOS/NX-OS).\n  - Expanded CDP and LLDP parsers to handle unseparated detail blocks, Small Business multi-line tables, NX-OS `Local Port id` headers, and protocol IP enrichment.\n  - Added full CIDR subnet expansion (`/20`–`/32`), full IPv4 start–end range expansion, canonical hostname loop protection, and automated secret redaction across diagnostic logs.\n  - Hardened local AES-256-GCM credential vault with contended lock retries, Unix owner-only file permissions on macOS/Linux, and in-place master password rotation."
+}
