@@ -3,7 +3,7 @@
 # Network IP to Port Tracer
 
 [![Version](https://img.shields.io/badge/version-2.3.0-0078D4.svg)](CHANGELOG.md)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-555555.svg)](#download)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555555.svg)](#download)
 [![Runtime](https://img.shields.io/badge/.NET-8.0%20self--contained-512BD4.svg)](#system-requirements)
 [![License](https://img.shields.io/badge/license-Freeware%20EULA-brightgreen.svg)](EULA.txt)
 [![Developer](https://img.shields.io/badge/developer-Yash%20Nalawde-blue.svg)](#author)
@@ -22,7 +22,7 @@ Find the exact switch port behind an IP or MAC address. Give the app a seed swit
 
 > [!NOTE]
 > **What's New in v2.3.0**
-> - **New cross-platform desktop app**: one interface for Windows, macOS and Linux with Dark, Light and Follow System themes, automatic high-DPI scaling and <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> zoom.
+> - **New desktop app**: one interface with Dark, Light and Follow System themes, automatic high-DPI scaling and <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> zoom.
 > - **Readable results at any size**: compact interface names (`Gi1/0/18`), two-line target and switch cells and a labelled navigation pane that folds to icons on small windows.
 > - **Verified in-app updates**: a startup check shows an **Update** pill in the title bar; the installer is checked against the published SHA-256 before it runs.
 > - **Wider switch coverage**: keyboard-interactive SSH, Telnet fallback, Cisco Small Business (`SG`/`SF`/`CBS`) tables, NX-OS LLDP, CIDR and full IPv4 range input, and redacted session logs.
@@ -100,7 +100,7 @@ Every screen ships in Dark (default) and Light themes. All addresses and hostnam
 
 | Item | Requirement |
 | :--- | :--- |
-| **Operating system** | Windows 10 or 11 (x64), macOS 12 or later (Apple Silicon or Intel), or a current 64-bit Linux desktop (x64 or ARM64) |
+| **Operating system** | Windows 10 or 11 (x64) |
 | **Runtime** | None. Every package is self-contained and includes the .NET 8 runtime. |
 | **Display** | 1280 × 720 or larger is comfortable; smaller windows scroll, and the navigation pane folds to icons. |
 | **Network** | The computer running the app must reach the seed switch, and each switch along the path, on TCP 22 (SSH) or TCP 23 (Telnet). |
@@ -117,28 +117,8 @@ Choose the package for the computer **running the traces**. No extra runtime ins
 | :--- | :--- | :--- | :--- |
 | **Windows** | x64 (installer) | `Network_Port_Tracer_Setup_v2.3.0.exe` | Run the setup wizard, then open **Network IP to Port Tracer** from Start. Installs per user, no administrator rights needed. |
 | **Windows** | x64 (portable) | `Network_Port_Tracer-win-x64.zip` or `Network_Port_Tracer.exe` | Extract the ZIP and run `Network_Port_Tracer.exe`, or run the standalone executable. |
-| **macOS** | Apple Silicon | `Network_Port_Tracer-osx-arm64.zip` | Extract and move `Network IP to Port Tracer.app` into Applications. |
-| **macOS** | Intel x64 | `Network_Port_Tracer-osx-x64.zip` | Extract and move `Network IP to Port Tracer.app` into Applications. |
-| **Linux** | x64 | `Network_Port_Tracer-linux-x64.tar.gz` | Extract, then run the binary or the included `install.sh` (below). |
-| **Linux** | ARM64 | `Network_Port_Tracer-linux-arm64.tar.gz` | Extract, then run the binary or the included `install.sh` (below). |
 
 [All release packages and SHA-256 checksums](https://github.com/LazyAutomatar/Network-IP-to-Port-Tracer/releases)
-
-<details>
-<summary><b>Linux launch and desktop installation</b></summary>
-
-For the x64 package, run these commands from the download directory. Substitute `linux-arm64` for ARM64.
-
-```sh
-tar -xzf Network_Port_Tracer-linux-x64.tar.gz
-cd linux-x64
-chmod +x Network_Port_Tracer
-./Network_Port_Tracer
-```
-
-For a system-wide install, run `sudo bash ./install.sh` from the extracted directory. It places the app under `/opt/networkporttracer`, adds a `network-port-tracer` launcher and creates an application-menu entry. `sudo bash ./uninstall.sh` removes them.
-
-</details>
 
 <details>
 <summary><b>Windows SmartScreen and checking a download</b></summary>
@@ -148,8 +128,6 @@ Windows may show SmartScreen or an Unknown Publisher prompt for a new release. T
 ```powershell
 Get-FileHash .\Network_Port_Tracer_Setup_v2.3.0.exe -Algorithm SHA256
 ```
-
-On macOS, if Gatekeeper blocks the first launch, right-click the app in Applications and choose **Open**.
 
 </details>
 
@@ -162,7 +140,6 @@ On macOS, if Gatekeeper blocks the first launch, right-click the app in Applicat
 | **At startup** | The app quietly checks the latest release in the background. If a newer version exists, an **Update** pill appears in the title bar. Nothing downloads on its own. |
 | **About → Check for Updates** | Shows the published version and its release notes next to the installed changelog. |
 | **About → Review Update → Download & Install** (Windows) | Downloads the installer from the official release, verifies its SHA-256 and executable header, closes the app, upgrades silently and relaunches it. Your settings, vault and logs are kept. |
-| **About → Open Release Downloads** (macOS, Linux) | Opens the release page so you can download the matching package. |
 
 Export any CSV results you want to keep before installing an update. Updates only come from `github.com/LazyAutomatar/Network-IP-to-Port-Tracer` over HTTPS; a download with a different origin or checksum is rejected.
 
