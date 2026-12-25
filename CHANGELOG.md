@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.0] - 2026-12-25
+
+### Added
+- First public Linux version, for x64 and ARM64. `./install.sh` installs for your own user without `sudo`, a newer package updates it, and `uninstall.sh` removes the app and keeps your settings, logs and saved logins. `sudo ./install.sh` installs for every user.
+- The targets box is checked as you type: a line under it shows how many targets the entries expand to and which lines are invalid (hover for the reason), and **Remove invalid** drops only the bad entries, keeping ranges and comments as typed.
+- The seed switch login is checked once before any target is queued; a wrong password or unreachable seed gives one clear message instead of a failed row per target.
+- Summary cards filter the results grid (click again to show all). The Unresolved card splits "not found" from errors.
+- **Retry Failed** in the toolbar and a per-row retry button re-trace only the unresolved targets and keep the located ones.
+- Copy the selected rows (Ctrl+C) or every shown row as a table that pastes into a spreadsheet.
+- Ctrl+Enter starts a trace and Esc stops it.
+- The final access port reports how many MACs it has learned and warns at three or more (likely an unmanaged switch or hub behind it).
+- CSV export adds Result, MACs on Port, hop Path, Seed Switch and Traced At columns.
+
+### Changed
+- Each row shows a coloured state marker, and the Endpoint column shows why a trace stopped and where the target was last seen. The Timeline shows the same.
+- Failures name their cause: login rejected, unreachable (SSH and Telnet), timed out, not found in ARP or MAC table, loop, or no path.
+- Logins are shared per switch for the whole run (at most three at once), the credential that worked is tried first on the next switch, and a switch that refused or did not answer is not retried for every target. CDP/LLDP and port-channel data is read once per switch.
+- IP targets are looked up in ARP first and pinged only when missing, using the ping syntax of the switch's OS (IOS, NX-OS, Small Business, others).
+- Importing a list takes the address from each row of a CSV, skips header and note lines (and says how many), keeps ranges compact, and asks whether to add to or replace the current targets.
+- A new trace or Clear asks before discarding results that have not been exported.
+- New app logo in the window, the applications menu and the installer.
+- The menu button moved into the title bar, so pages no longer leave an empty strip beside it.
+- Long answers, such as a full MAC address table, take less work to read: only the end of the text is searched for the switch prompt.
+- `trace_debug.log` moved from the install folder to `%AppData%\PortTracer\Logs` and rotates at 10 MB.
+
+### Fixed
+- At 1280 pixels wide the status text no longer runs under the filter box, and the first-start steps are no longer cut off.
+- Addresses and switch names are no longer cut off in the results table. In a small window the table scrolls sideways, and below about 1340 pixels the side pane folds to icons to give it room.
+- A switch prompt or a "--More--" line that arrives in two pieces is recognised.
+- Stop now marks running and queued targets as Cancelled (previously "Connection Error" or stuck on "Pending") and interrupts a running switch command at once.
+- A command that times out is reported as a timeout; its partial output is no longer read as "MAC not found".
+- A next switch with no management IP in CDP/LLDP is resolved through DNS, or the trace stops with a clear reason.
+- A port-channel with no CDP/LLDP neighbour is labelled as such, not as a plain access port.
+- Rows update in place, so the grid keeps its selection and scroll position during a run.
+- MAC targets written in different formats are de-duplicated; IP entries such as `10` or `10.1` are rejected, not traced.
+- Spreadsheet formulas in switch-supplied text (port descriptions) are neutralised in CSV and copied tables.
+
+---
+
 ## [2.3.0] - 2026-12-07
 
 ### Added

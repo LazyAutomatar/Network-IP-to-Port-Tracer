@@ -2,8 +2,8 @@
 
 # Network IP to Port Tracer
 
-[![Version](https://img.shields.io/badge/version-2.3.0-0078D4.svg)](CHANGELOG.md)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555555.svg)](#download)
+[![Version](https://img.shields.io/badge/version-2.4.0-0078D4.svg)](CHANGELOG.md)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-555555.svg)](#download)
 [![Runtime](https://img.shields.io/badge/.NET-8.0%20self--contained-512BD4.svg)](#system-requirements)
 [![License](https://img.shields.io/badge/license-Freeware%20EULA-brightgreen.svg)](EULA.txt)
 [![Developer](https://img.shields.io/badge/developer-Yash%20Nalawde-blue.svg)](#author)
@@ -16,16 +16,18 @@ Find the exact switch port behind an IP or MAC address. Give the app a seed swit
 
 ![Port Tracer workspace in dark mode with the target list and seed switch on the left and three traced endpoints in the results table](Assets/screenshots/tracer-dark.png)
 
-*The **Port Tracer** workspace in v2.3.0 with synthetic results. Two endpoints resolved to `Gi1/0/18` and `Gi1/0/22` on an access switch two hops from the seed; the third address had no ARP entry and is reported as a failure instead of a guess.*
+*The **Port Tracer** workspace in v2.4.0 with synthetic results. Two endpoints resolved to `Gi1/0/18` and `Gi1/0/22` on an access switch one hop from the seed; the third address had no ARP entry, so the row says why the trace stopped instead of guessing a port.*
 
-<a id="whats-new-in-v230"></a>
+<a id="whats-new-in-v240"></a>
 
 > [!NOTE]
-> **What's New in v2.3.0**
-> - **New desktop app**: one interface with Dark, Light and Follow System themes, automatic high-DPI scaling and <kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd> zoom.
-> - **Readable results at any size**: compact interface names (`Gi1/0/18`), two-line target and switch cells and a labelled navigation pane that folds to icons on small windows.
-> - **Verified in-app updates**: a startup check shows an **Update** pill in the title bar; the installer is checked against the published SHA-256 before it runs.
-> - **Wider switch coverage**: keyboard-interactive SSH, Telnet fallback, Cisco Small Business (`SG`/`SF`/`CBS`) tables, NX-OS LLDP, CIDR and full IPv4 range input, and redacted session logs.
+> **What's New in v2.4.0**
+> - **First public Linux version**: packages for x64 and ARM64 PCs. `./install.sh` installs for your own user, without `sudo`. Earlier public releases had Windows files only.
+> - **Targets checked as you type**: a line under the box counts the targets and names invalid lines; **Remove invalid** drops only those.
+> - **Clearer failures and Retry Failed**: a row says whether the login was rejected, the switch was unreachable or timed out, or the address was not found. Retry only what failed and keep the rest.
+> - **One login check first**: a wrong password or unreachable seed switch gives one message instead of a failed row per target.
+> - **More to hand over**: copy rows into a spreadsheet, and a CSV with the full path, seed switch, time and number of MACs on the port.
+> - **Tidier window**: the menu button sits in the title bar, and long switch names are no longer cut off in the results.
 >
 > See the full [Changelog](CHANGELOG.md) for every change.
 
@@ -33,11 +35,11 @@ Find the exact switch port behind an IP or MAC address. Give the app a seed swit
 
 | | What it gives you |
 | :--- | :--- |
-| **Port in seconds, not walks** | IP mode pings and reads ARP on the seed switch; MAC mode skips straight to the MAC address table. Each target ends at a switch, port, VLAN and description. |
+| **No walking from switch to switch** | IP mode reads ARP on the seed switch and pings only when the address is missing; MAC mode skips straight to the MAC address table. Each target ends at a switch, port, VLAN and description. |
 | **Multi-hop walk** | Follows CDP and LLDP neighbors across trunks and EtherChannels, hop by hop, with loop protection and a configurable hop limit. |
 | **Batch tracing** | Paste addresses, ranges or whole subnets, or import a `.txt`/`.csv` list. Up to 32 targets trace in parallel. |
 | **Endpoint awareness** | Recognizes IP phones, access points, printers, cameras and servers on the far side of a port and stops there instead of treating them as switches. |
-| **Evidence you can check** | Every target keeps a hop timeline and a secret-redacted session log. Results export to CSV. |
+| **Evidence you can check** | Every target keeps a hop timeline and a secret-redacted session log. Results export to CSV or copy into a spreadsheet. |
 | **Read-only by design** | Only `ping` and `show` commands plus paging setup are sent. Nothing is written to device configuration. |
 | **Local and private** | No cloud account and no telemetry. Saved logins live in a local AES-256-GCM vault. |
 
@@ -51,6 +53,7 @@ Find the exact switch port behind an IP or MAC address. Give the app a seed swit
 | Find the port for a MAC address from a DHCP or NAC log | **Port Tracer → MAC Address** | Any common MAC notation is accepted |
 | See every switch a trace passed through | **Hop Timeline** | [Reading the timeline](#hop-timeline) |
 | Check what the app sent and what the switch answered | **Trace Logs** | [Session logs](#trace-logs) |
+| Try the unresolved targets again | **Port Tracer → Retry Failed** | [Read the results](#results) |
 | Hand the results to someone else | **Port Tracer → Export CSV** | [CSV columns](#csv-export) |
 | Reuse logins across switches with different accounts | **Credentials** | [Credential vault](#credentials) |
 | Change timeouts, hop limit or parallel traces | **Settings → Tracer Engine & Concurrency** | [Settings](#settings) |
@@ -68,7 +71,7 @@ Every screen ships in Dark (default) and Light themes. All addresses and hostnam
 | ![Port Tracer, dark theme](Assets/screenshots/tracer-dark.png) | ![Port Tracer, light theme](Assets/screenshots/tracer-light.png) |
 
 <details>
-<summary><b>Hop Timeline</b>: every switch, egress port, VLAN and neighbor protocol for one target</summary>
+<summary><b>Hop Timeline</b>: every switch, port, VLAN and next hop for one target</summary>
 
 ![Hop Timeline in dark theme showing a two-hop path from CORE-DIST-01 over Po12 to ACC-FL2-SW04 port Gi1/0/18](Assets/screenshots/timeline-dark.png)
 
@@ -100,7 +103,7 @@ Every screen ships in Dark (default) and Light themes. All addresses and hostnam
 
 | Item | Requirement |
 | :--- | :--- |
-| **Operating system** | Windows 10 or 11 (x64) |
+| **Operating system** | Windows 10 or 11 (x64), or a current 64-bit Linux desktop (x64 or ARM64). There is no macOS package. |
 | **Runtime** | None. Every package is self-contained and includes the .NET 8 runtime. |
 | **Display** | 1280 × 720 or larger is comfortable; smaller windows scroll, and the navigation pane folds to icons. |
 | **Network** | The computer running the app must reach the seed switch, and each switch along the path, on TCP 22 (SSH) or TCP 23 (Telnet). |
@@ -115,19 +118,53 @@ Choose the package for the computer **running the traces**. No extra runtime ins
 
 | Platform | Architecture | Package | How to start |
 | :--- | :--- | :--- | :--- |
-| **Windows** | x64 (installer) | `Network_Port_Tracer_Setup_v2.3.0.exe` | Run the setup wizard, then open **Network IP to Port Tracer** from Start. Installs per user, no administrator rights needed. |
+| **Windows** | x64 (installer) | `Network_Port_Tracer_Setup_v2.4.0.exe` | Run the setup wizard, then open **Network IP to Port Tracer** from Start. Installs per user, no administrator rights needed. |
 | **Windows** | x64 (portable) | `Network_Port_Tracer-win-x64.zip` or `Network_Port_Tracer.exe` | Extract the ZIP and run `Network_Port_Tracer.exe`, or run the standalone executable. |
+| **Linux** | x64 | `Network_Port_Tracer-linux-x64.tar.gz` | Extract and run `./install.sh` ([steps below](#install-on-linux)). |
+| **Linux** | ARM64 | `Network_Port_Tracer-linux-arm64.tar.gz` | Extract and run `./install.sh` ([steps below](#install-on-linux)). |
 
 [All release packages and SHA-256 checksums](https://github.com/LazyAutomatar/Network-IP-to-Port-Tracer/releases)
+
+### Install on Linux
+
+Version 2.4.0 is the first public release with Linux packages.
+
+1. Download `Network_Port_Tracer-linux-x64.tar.gz` from the releases page. On an ARM64 PC take `Network_Port_Tracer-linux-arm64.tar.gz` and use `linux-arm64` below.
+2. Extract the archive and run the installer (no `sudo` required):
+   ```bash
+   tar -xzf Network_Port_Tracer-linux-x64.tar.gz
+   cd linux-x64
+   ./install.sh
+   ```
+3. Start the app by running `network-port-tracer` (or `~/.local/bin/network-port-tracer` if `~/.local/bin` is not in your `PATH`), or launch **Network IP to Port Tracer** from your applications menu.
+4. To update, extract the newer archive and run `./install.sh` again; your saved settings, logs, and credentials remain untouched.
+5. To uninstall without removing your saved data, run `~/.local/share/network-ip-to-port-tracer/uninstall.sh` (or `./uninstall.sh` from the extracted folder).
+
+<details>
+<summary><b>Run without installing, or install for every user</b></summary>
+
+To start the app straight from the extracted folder:
+
+```sh
+tar -xzf Network_Port_Tracer-linux-x64.tar.gz
+cd linux-x64
+./Network_Port_Tracer
+```
+
+For a system-wide install, run `sudo ./install.sh` from the extracted directory. It places the app under `/opt/networkporttracer`, adds a `network-port-tracer` launcher and creates an application-menu entry. `sudo ./uninstall.sh` removes them.
+
+</details>
 
 <details>
 <summary><b>Windows SmartScreen and checking a download</b></summary>
 
-Windows may show SmartScreen or an Unknown Publisher prompt for a new release. To confirm the installer is the published one, compare its hash with `SHA256SUMS.txt` from the same release:
+The Windows files are not signed with a publisher certificate, so Windows may show SmartScreen or an Unknown Publisher prompt. To confirm the installer is the published one, compare its hash with `SHA256SUMS.txt` from the same release:
 
 ```powershell
-Get-FileHash .\Network_Port_Tracer_Setup_v2.3.0.exe -Algorithm SHA256
+Get-FileHash .\Network_Port_Tracer_Setup_v2.4.0.exe -Algorithm SHA256
 ```
+
+On Linux, run `sha256sum Network_Port_Tracer-linux-x64.tar.gz` and compare the result in the same way.
 
 </details>
 
@@ -140,6 +177,7 @@ Get-FileHash .\Network_Port_Tracer_Setup_v2.3.0.exe -Algorithm SHA256
 | **At startup** | The app quietly checks the latest release in the background. If a newer version exists, an **Update** pill appears in the title bar. Nothing downloads on its own. |
 | **About → Check for Updates** | Shows the published version and its release notes next to the installed changelog. |
 | **About → Review Update → Download & Install** (Windows) | Downloads the installer from the official release, verifies its SHA-256 and executable header, closes the app, upgrades silently and relaunches it. Your settings, vault and logs are kept. |
+| **About → Open Release Downloads** (Linux) | Opens the release page so you can download the matching package. |
 
 Export any CSV results you want to keep before installing an update. Updates only come from `github.com/LazyAutomatar/Network-IP-to-Port-Tracer` over HTTPS; a download with a different origin or checksum is rejected.
 
@@ -150,7 +188,7 @@ Export any CSV results you want to keep before installing an update. Updates onl
 ```text
 ┌──────────────────────┐     ┌──────────────────────┐     ┌──────────────────────┐     ┌──────────────────────┐
 │ 1. Resolve           │ ──► │ 2. Locate            │ ──► │ 3. Walk              │ ──► │ 4. Report            │
-│ ping + ARP on seed   │     │ MAC address table    │     │ CDP / LLDP uplinks,  │     │ switch, port, VLAN,  │
+│ ARP (+ ping) on seed │     │ MAC address table    │     │ CDP / LLDP uplinks,  │     │ switch, port, VLAN,  │
 │ IP -> MAC            │     │ MAC -> port, VLAN    │     │ EtherChannel members │     │ endpoint, timeline   │
 └──────────────────────┘     └──────────────────────┘     └──────────────────────┘     └──────────────────────┘
 ```
@@ -160,7 +198,7 @@ The example traces a desk phone at `10.10.20.55` from the core switch `10.10.1.1
 1. Open **Port Tracer** and keep **IP Address** selected. Enter `10.10.20.55` under **Targets (IPs, CIDR /24, Ranges, or MACs)**.
 2. Enter `10.10.1.1` under **Seed Core Switch IP / Hostname**. Use the switch that routes the target's VLAN, so its ARP table knows the address.
 3. Enter **Username** and **Password**, and an **Enable Secret** if the switch asks for one. To pick a saved login instead, tick **Use unlocked vault fallback** and choose a profile under **Quick-Fill Saved Profile**.
-4. Click **Start Port Trace**. The counters and the stage badge update as each target moves through ARP, MAC lookup and neighbor checks.
+4. Click **Start Port Trace** (or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). The app checks the login on the seed switch once, then the counters and the stage badge update as each target moves through ARP, MAC lookup and neighbor checks. <kbd>Esc</kbd> or **Stop Trace** stops the run; unfinished targets become `Cancelled`.
 5. Read the row: `Gi1/0/18` on `ACC-FL2-SW04`, VLAN `20`, endpoint `Desk-204 (IP Phone: CP-8845)`. Click the timeline button in **Actions** to see each hop, or **Export CSV** to save the table.
 
 <a id="target-formats"></a>
@@ -175,7 +213,9 @@ The example traces a desk phone at `10.10.20.55` from the core switch `10.10.1.1
 | Full range | `10.10.20.10-10.10.20.20` | Expands every address between the two ends. |
 | Comments and separators | `10.10.20.55  # lobby phone` | Text after `#` is ignored. Lines, commas and semicolons all separate targets; duplicates are removed. |
 | MAC address (MAC mode) | `00:1A:2B:3C:4D:5E`, `00-1a-2b-3c-4d-5e`, `001A2B3C4D5E`, `001a.2b3c.4d5e` | Normalized to Cisco dotted form and looked up directly in the MAC address table. |
-| **Import** | A `.txt` or `.csv` file | Loads targets from the file into the target box using the same rules. |
+| **Import** | A `.txt` or `.csv` file | Takes the address from each row, skips header and note lines and says how many. Asks whether to add to or replace the current targets. |
+
+A line under the box shows how many targets the entries expand to and which lines are invalid; hover for the reason. **Remove invalid** drops only those entries.
 
 <a id="how-a-trace-works"></a>
 
@@ -186,11 +226,11 @@ The tracer opens an SSH session (TCP 22) to each switch on the path and falls ba
 | Stage | Commands sent | What the tracer takes from the output |
 | :--- | :--- | :--- |
 | **Session setup** | `terminal length 0` or `terminal datadump`, `terminal width 0`, `show version` | Platform family and paging behaviour |
-| **ARP (IP mode, seed only)** | `ping <target> repeat 2`, `show ip arp <target>`, fallback `show arp` | The MAC address behind the IP |
+| **ARP (IP mode, seed only)** | `show ip arp <target>`, fallbacks `show arp` and `show ip arp`; when there is no entry, `ping <target>` in the syntax of that switch, then ARP again | The MAC address behind the IP |
 | **MAC lookup** | `show mac address-table address <mac>`, fallbacks `show mac-address-table …` and the full table | Learned interface and VLAN |
-| **EtherChannel** | `show etherchannel summary`, `show port-channel summary` (NX-OS), `show interface <Po>` | Physical member links behind a Port-channel |
-| **Neighbors** | `show cdp neighbors detail`, `show cdp entry *`, `show cdp neighbors`, `show lldp neighbors detail`, `show lldp neighbors` | The next switch, its management IP, or an endpoint on the port |
-| **Access port** | `show interface <port> description`, `show interface <port>` | Port description for the result row |
+| **EtherChannel** | `show etherchannel <n> summary`, `show etherchannel summary`, `show port-channel summary` (NX-OS), `show interface <Po>` | Physical member links behind a Port-channel |
+| **Neighbors** | `show cdp neighbors detail`, `show cdp entry *`, `show cdp entry <name>`, `show cdp neighbors`, `show cdp protocols`, `show cdp entry * protocol`, `show lldp neighbors detail`, `show lldp neighbors` | The next switch, its management IP, or an endpoint on the port |
+| **Access port** | `show interface <port> description`, `show interface <port>`, `show mac address-table interface <port>` | Port description, and how many MACs the port has learned |
 
 ```text
 ACC-FL2-SW04#show mac address-table address aabb.ccdd.eeff
@@ -202,10 +242,10 @@ Vlan    Mac Address       Type        Ports
 Total Mac Addresses for this criterion: 1
 ```
 
-When the learned port leads to another switch, the tracer connects to that neighbor and repeats the lookup. When it leads to an endpoint, or to a port with no infrastructure neighbor, the trace ends there. A switch already visited on the same trace ends it with **Failed (Loop Detected)**; reaching the hop limit ends it with a clear error rather than a guessed port.
+When the learned port leads to another switch, the tracer connects to that neighbor and repeats the lookup. When it leads to an endpoint, or to a port with no infrastructure neighbor, the trace ends there. A switch already visited on the same trace ends it with **Loop detected**; reaching the hop limit ends it with a clear error rather than a guessed port.
 
 > [!IMPORTANT]
-> Run traces from the switch that routes the target's subnet. A seed without an ARP entry for the address reports **Failed (ARP Not Found)**; in that case trace the MAC address instead, taken from DHCP, NAC or the endpoint itself.
+> Run traces from the switch that routes the target's subnet. A seed without an ARP entry for the address reports **Not found (no ARP)**; in that case trace the MAC address instead, taken from DHCP, NAC or the endpoint itself.
 
 ### Supported switches
 
@@ -217,7 +257,7 @@ When the learned port leads to another switch, the tracer connects to that neigh
 | **Arista EOS** | `terminal length 0` | LLDP neighbors |
 | **Aruba AOS-CX, Aruba / HP ProVision** | `no page` | LLDP neighbors |
 | **Dell SmartFabric OS10, PowerConnect / OS6** | `terminal length 0` | LLDP neighbors |
-| **Extreme EXOS** | `disable clipaging` | LLDP neighbors |
+| **Extreme EXOS** | not sent by the app | LLDP neighbors. Run `disable clipaging` on the switch first, or long answers can time out. |
 
 Mixed networks work as long as each hop advertises its neighbor through CDP or LLDP with a reachable management address.
 
@@ -239,7 +279,7 @@ A trace stops at a port when the neighbor on it is an endpoint rather than a swi
 
 ## Read the results
 
-The four counters show **Targets Queued**, **Ports Located**, **Active Traces** and **Unresolved / Failed**. The stage badge and progress bar follow the batch. Type in **Filter IP, switch, port, VLAN...** to narrow the table.
+The four counters show **Targets Queued**, **Ports Located**, **Active Traces** and **Unresolved / Failed**. Click one to show only those rows, and again to show all. The stage badge and progress bar follow the batch. Type an IP, switch, port or VLAN in **Filter results...** to narrow the table.
 
 | Column | Shows |
 | :--- | :--- |
@@ -247,24 +287,31 @@ The four counters show **Targets Queued**, **Ports Located**, **Active Traces** 
 | **Switch** | The access switch hostname, with its management IP underneath |
 | **Port** | The access port in compact form (`Gi1/0/18`); hover for the full interface name |
 | **VLAN** | The VLAN the MAC was learned on |
-| **Endpoint** | Port description and any recognized endpoint |
+| **Endpoint** | Port description and any recognized endpoint, with a note when the port has learned three or more MACs (often an unmanaged switch or hub). For an unresolved target: why the trace stopped and where the target was last seen. |
 | **Status** | `Complete`, or the reason the trace stopped |
-| **Actions** | Open the hop timeline, or copy a one-line summary |
+| **Actions** | Open the hop timeline, copy a one-line summary, or trace an unresolved target again |
 
 | Status | What to check next |
 | :--- | :--- |
 | `Complete` | Nothing. The port, VLAN and description are in the row. |
-| `Failed (ARP Not Found)` | The seed switch has no ARP entry. Use a seed that routes the subnet, or trace by MAC. |
-| `Failed (MAC Not Found)` | No switch on the path has learned the MAC. The endpoint may be idle; ping it and retry. |
-| `Failed (No Path)` | The trace used every allowed hop without reaching an access port. Raise **Maximum L2 Switch Hops**, or check for a CDP/LLDP gap that sends the walk the wrong way. |
-| `Failed (Loop Detected)` | The path returned to a switch already visited. Review CDP/LLDP on the looping links. |
-| `Connection Error` | Login, reachability or timeout problem. The **Trace Logs** entry shows which. |
+| `Not found (no ARP)` | The seed switch has no ARP entry, even after a ping. Use a seed that routes the subnet, or trace by MAC. |
+| `Not found (MAC table)` | A switch on the path has not learned the MAC. The endpoint may be idle; ping it and retry. |
+| `No path` | The trace could not go on to the next switch, or used every allowed hop. The row gives the reason. Check the CDP/LLDP management address, or raise **Maximum L2 Switch Hops**. |
+| `Loop detected` | The path returned to a switch already visited. Review CDP/LLDP on the looping links. |
+| `Login rejected` | Check the username, password and enable secret, or whether the account needs a password change. |
+| `Unreachable` | The switch did not answer on SSH (22) or Telnet (23), or its name could not be resolved. Check routing and access lists. |
+| `Timed out` | A command did not finish in time. Raise **CLI Command Timeout** if the switch is slow. |
+| `Connection dropped` / `Error` | The session ended during the trace. **Trace Logs** has the details. |
+| `Invalid input` | The entry is not a valid IPv4 or MAC address. |
+| `Cancelled` | You stopped the run before this target finished. |
+
+**Retry Failed** traces every unresolved target again and keeps the located ones. **Copy** (<kbd>Ctrl</kbd> + <kbd>C</kbd>) copies the selected rows, or all shown rows, as a table that pastes into a spreadsheet.
 
 <a id="hop-timeline"></a>
 
 ### Hop Timeline
 
-Pick a target from the drop-down (or use the timeline button in a result row). The summary card shows **Target / MAC**, **Final Switch**, **Access Port**, **VLAN** and **Status / Duration**. The table lists every hop: **Switch** and its IP, **Egress / Access** port, **VLAN**, **Role** (`Uplink Switch` or `Access Port (End Device)`), the neighbor **Protocol** (CDP or LLDP), **Next Hop** and **Notes**. **Copy Path** puts the whole path on the clipboard for a ticket.
+Pick a target from the drop-down (or use the timeline button in a result row). The summary card shows **Target / MAC**, **Final Switch**, **Access Port**, **VLAN** and **Status / Duration**. The table lists every hop: **Switch** and its IP, **Egress / Access** port, **VLAN**, **Role** (`Uplink Switch` or `Access Port (End Device)`), the login **Protocol** (SSH or Telnet), **Next Hop** and **Notes**. **Copy Path** puts the whole path on the clipboard for a ticket.
 
 <a id="trace-logs"></a>
 
@@ -278,7 +325,7 @@ Pick a target from the drop-down (or use the timeline button in a result row). T
 
 **Export CSV** saves `Trace_Results_<date>_<time>.csv` with these columns, in this order:
 
-`Target, Resolved MAC, Status, Switch Hostname, Switch IP, Port, Port Description, VLAN, Hops, Duration, Error`
+`Target, Resolved MAC, Result, Status, Switch Hostname, Switch IP, Port, Port Description, VLAN, MACs on Port, Hops, Path, Seed Switch, Traced At, Duration, Error`
 
 The CSV keeps full interface names (`GigabitEthernet1/0/18`) so it can be sorted and matched against other inventories.
 
@@ -297,7 +344,7 @@ For a one-off trace, type the login on **Port Tracer**. To reuse logins, open **
 | **Lock Vault & Wipe Session Key** | Clears the decrypted key from memory. The vault also locks when the app closes. |
 | **Forgot Password? Reset Vault** | Erases a vault you can no longer open and starts a clean one. |
 
-The vault is a single encrypted file in your user profile (`%APPDATA%\PortTracer\Credentials\vault.json` on Windows, `~/.config/PortTracer/Credentials/vault.json` on macOS and Linux). Copy it to another computer and unlock it with the same master password to move your profiles.
+The vault is a single encrypted file in your user profile (`%APPDATA%\PortTracer\Credentials\vault.json` on Windows, `~/.config/PortTracer/Credentials/vault.json` on Linux). Copy it to another computer and unlock it with the same master password to move your profiles.
 
 <a id="settings"></a>
 
@@ -326,13 +373,13 @@ Click **Save Settings** to keep changes, or **Reset Defaults** to return to the 
 ## Security and privacy
 
 - **Read-only on the network.** The app sends `ping`, `show` and paging commands only. It never enters configuration mode or saves configuration.
-- **Encrypted credentials.** Saved profiles use AES-256-GCM with a key derived from your master password through PBKDF2-SHA256 (600,000 iterations). Key material is wiped from memory when the vault locks. On macOS and Linux the vault file is readable by your account only.
+- **Encrypted credentials.** Saved profiles use AES-256-GCM with a key derived from your master password through PBKDF2-SHA256 (600,000 iterations). Key material is wiped from memory when the vault locks. On Linux the vault file is readable by your account only.
 - **Redacted logs.** Passwords, secrets, keys and SNMP communities are removed from the on-screen log and from log files.
 - **Nothing leaves your computer.** No account, no telemetry, no analytics. The only outbound request the app makes on its own is the update check to the official GitHub release.
 - **Verified updates.** Update downloads must come from the official release over HTTPS and match the published SHA-256 before they run.
 - **Telnet is clear text.** Telnet fallback sends credentials unencrypted. Use it only on a trusted management network, or ensure switches accept SSH.
 
-| Stored item | Location (Windows / macOS and Linux) |
+| Stored item | Location (Windows / Linux) |
 | :--- | :--- |
 | Settings | `%APPDATA%\PortTracer\settings.json` / `~/.config/PortTracer/settings.json` |
 | Logs | `%APPDATA%\PortTracer\Logs` / `~/.config/PortTracer/Logs` |
@@ -343,16 +390,16 @@ Click **Save Settings** to keep changes, or **Reset Defaults** to return to the 
 ## Troubleshooting and FAQ
 
 <details>
-<summary><b>Every target fails with "Connection Error"</b></summary>
+<summary><b>The app says the seed switch rejected the login or is not reachable</b></summary>
 
-Check that the computer reaches the seed on TCP 22 or 23, that the login works in a terminal, and that **SSH/Telnet Connect Timeout** is long enough for slow links. **Trace Logs** shows whether the failure was reachability, authentication or a timeout.
+Check that the computer reaches the seed on TCP 22 or 23, that the login works in a terminal, and that **SSH/Telnet Connect Timeout** is long enough for slow links. No target is traced until the seed switch accepts the login.
 
 </details>
 
 <details>
-<summary><b>A trace fails with "Connection Error" partway along the path</b></summary>
+<summary><b>A trace stops partway along the path</b></summary>
 
-The tracer connects to each next switch through the management IP its neighbor advertises over CDP or LLDP. When no address is advertised it tries the neighbor's hostname, which only works if your computer can resolve it. Enable CDP or LLDP management-address advertisement on that switch, or start a new trace with it as the seed.
+The tracer connects to each next switch through the management IP its neighbor advertises over CDP or LLDP. When no address is advertised it looks up the neighbor's name in DNS; if that fails too, the row ends with `No path` and the reason. Enable CDP or LLDP management-address advertisement on that switch, or start a new trace with it as the seed.
 
 </details>
 
@@ -380,7 +427,7 @@ Use <kbd>Ctrl</kbd> + <kbd>-</kbd> or pick **85% — Laptop Compact** under **Se
 <details>
 <summary><b>Does the app change anything on my switches?</b></summary>
 
-No. It reads ARP, MAC, neighbor and interface tables. The only non-`show` commands are the session's paging and width settings, which apply to that login session only.
+No. It reads ARP, MAC, neighbor and interface tables. Besides `show` and `ping`, the only commands are the session's paging and width settings, which apply to that login session only.
 
 </details>
 
